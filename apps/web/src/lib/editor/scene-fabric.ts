@@ -510,5 +510,17 @@ export function sceneFiltersToFabric(
   if (f.grayscale) out.push(new filters.Grayscale({ mode: 'luminosity' })) as never;
   if (f.invert) out.push(new filters.Invert()) as never;
   if (f.blur) out.push(new filters.Blur({ blur: f.blur })) as never;
+  // Solid recolor of a segmented part: tint toward the chosen color. Applied
+  // last so the final hue is exact; strength controls how much of the
+  // original shading survives (1 = flat color).
+  if (f.color && /^#[0-9a-f]{6}$/i.test(f.color)) {
+    out.push(
+      new filters.BlendColor({
+        color: f.color,
+        mode: 'tint',
+        alpha: Math.min(1, Math.max(0, f.colorStrength ?? 1)),
+      }),
+    ) as never;
+  }
   return out;
 }

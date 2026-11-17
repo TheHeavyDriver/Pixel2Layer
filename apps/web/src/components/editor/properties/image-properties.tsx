@@ -5,6 +5,7 @@ import type { SceneGraphElement } from '@pixel2layer/schema';
 import type { RegionsResult } from '@/lib/api';
 import { extractErrorMessage } from '@/lib/error-utils';
 import { Section, Field } from './shared';
+import { ColorField } from './color-field';
 
 export function ImageProperties({
   element,
@@ -22,9 +23,30 @@ export function ImageProperties({
   const filters = element.filters ?? {};
 
   const setFilter = (
-    key: 'brightness' | 'contrast' | 'saturation' | 'grayscale' | 'invert' | 'blur',
-    value: number | boolean,
+    key:
+      | 'brightness'
+      | 'contrast'
+      | 'saturation'
+      | 'grayscale'
+      | 'invert'
+      | 'blur'
+      | 'color'
+      | 'colorStrength',
+    value: number | boolean | string,
   ) => onUpdateElement(element.id, { filters: { ...filters, [key]: value } } as Partial<SceneGraphElement>);
+
+  /** Recolor this layer, enabling full-strength tint the first time. */
+  const applyColor = (color: string) =>
+    onUpdateElement(element.id, {
+      filters: { ...filters, color, colorStrength: filters.colorStrength ?? 1 },
+    } as Partial<SceneGraphElement>);
+
+  const clearColor = () => {
+    const next = { ...filters };
+    delete next.color;
+    delete next.colorStrength;
+    onUpdateElement(element.id, { filters: next } as Partial<SceneGraphElement>);
+  };
 
   async function handleRemoveBackground() {
     setRemoving(true);
@@ -104,7 +126,7 @@ export function ImageProperties({
           max={max}
           value={Math.round(val * 100)}
           onChange={(e) => setFilter(key, Number(e.target.value) / 100)}
-          className="h-7 w-full accent-[var(--accent)]"
+          className="h-7 w-full accent-[var(--accent-fg)]"
         />
       </Field>
     );
@@ -117,7 +139,7 @@ export function ImageProperties({
         type="checkbox"
         checked={Boolean(filters[key])}
         onChange={(e) => setFilter(key, e.target.checked)}
-        className="h-4 w-4 accent-[var(--accent)]"
+        className="h-4 w-4 accent-[var(--accent-fg)]"
       />
     </label>
   );
@@ -140,6 +162,35 @@ export function ImageProperties({
         >
           Reset filters
         </button>
+      </Section>
+      <Section title="Recolor">
+        <ColorField
+          value={filters.color}
+          onChange={applyColor}
+          onClear={clearColor}
+          label="Color"
+          ariaLabel="recolor"
+          testIdPrefix="recolor"
+        />
+        {filters.color && (
+          <Field label="Strength">
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round((filters.colorStrength ?? 1) * 100)}
+              onChange={(e) => setFilter('colorStrength', Number(e.target.value) / 100)}
+              className="h-7 w-full accent-[var(--accent-fg)]"
+              aria-label="recolor strength"
+              data-testid="recolor-strength"
+            />
+          </Field>
+        )}
+        <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+          {filters.color
+            ? '100% replaces the original hue; lower values keep the shading.'
+            : 'Pick a color to recolor this segmented part.'}
+        </p>
       </Section>
       <Section title="Background">
         <button

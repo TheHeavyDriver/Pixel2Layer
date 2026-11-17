@@ -116,6 +116,10 @@ class ImageFilters(BaseModel):
     grayscale: bool | None = None
     invert: bool | None = None
     blur: float | None = None
+    # Solid recolor: tint the layer toward `color` by `color_strength`
+    # (0 = original image, 1 = flat chosen color).
+    color: str | None = None
+    color_strength: float | None = Field(None, alias="colorStrength")
 
     model_config = {"populate_by_name": True}
 

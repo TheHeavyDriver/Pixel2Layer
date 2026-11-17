@@ -119,6 +119,10 @@ export interface ImageFilters {
   grayscale?: boolean;
   invert?: boolean;
   blur?: number;
+  /** solid color the layer is tinted toward (hex, e.g. `#FF5733`) */
+  color?: string;
+  /** tint amount, 0 = original image, 1 = flat chosen color (default 1) */
+  colorStrength?: number;
 }
 
 export interface ImageElement extends ElementBase {

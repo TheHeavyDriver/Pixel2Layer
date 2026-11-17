@@ -291,19 +291,50 @@ describe('sceneFiltersToFabric', () => {
       grayscale: true,
       invert: true,
       blur: 0.1,
+      color: '#FF5733',
+      colorStrength: 0.4,
     });
 
-    expect(out).toHaveLength(6);
+    expect(out).toHaveLength(7);
     expect(out[0]).toBeInstanceOf(filters.Brightness);
     expect((out[0] as unknown as { brightness: number }).brightness).toBe(0.2);
     expect(out[2]).toBeInstanceOf(filters.Saturation);
     expect(out[3]).toBeInstanceOf(filters.Grayscale);
     expect(out[4]).toBeInstanceOf(filters.Invert);
     expect(out[5]).toBeInstanceOf(filters.Blur);
+    expect(out[6]).toBeInstanceOf(filters.BlendColor);
+    const blend = out[6] as unknown as { mode: string; color: string; alpha: number };
+    expect(blend.mode).toBe('tint');
+    expect(blend.color).toBe('#FF5733');
+    expect(blend.alpha).toBe(0.4);
   });
 
   it('skips missing filters', () => {
     const out = sceneFiltersToFabric({ invert: true });
     expect(out).toHaveLength(1);
+  });
+
+  it('applies a full-strength recolor when no strength is given', () => {
+    const out = sceneFiltersToFabric({ color: '#22C55E' });
+    expect(out).toHaveLength(1);
+    const blend = out[0] as unknown as { mode: string; color: string; alpha: number };
+    expect(blend).toBeInstanceOf(filters.BlendColor);
+    expect(blend.mode).toBe('tint');
+    expect(blend.color).toBe('#22C55E');
+    expect(blend.alpha).toBe(1);
+  });
+
+  it('clamps recolor strength and ignores invalid hex values', () => {
+    const over = sceneFiltersToFabric({ color: '#0000FF', colorStrength: 4 })[0] as unknown as {
+      alpha: number;
+    };
+    expect(over.alpha).toBe(1);
+
+    const under = sceneFiltersToFabric({ color: '#0000FF', colorStrength: -2 })[0] as unknown as {
+      alpha: number;
+    };
+    expect(under.alpha).toBe(0);
+
+    expect(sceneFiltersToFabric({ color: 'red' })).toHaveLength(0);
   });
 });
