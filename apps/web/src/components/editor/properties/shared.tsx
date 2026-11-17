@@ -8,8 +8,8 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="border-b border-bordered px-3 py-3">
-      <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.04em] text-muted">
+    <section className="border-b border-bordered px-4 py-3.5">
+      <h3 className="mb-2.5 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted">
         {title}
       </h3>
       {children}
@@ -25,8 +25,8 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="mb-2 flex items-center justify-between gap-2 last:mb-0">
-      <span className="w-16 shrink-0 text-[12px] text-secondary">{label}</span>
+    <label className="mb-2.5 flex items-center justify-between gap-2 last:mb-0">
+      <span className="w-16 shrink-0 text-[11px] text-secondary">{label}</span>
       {children}
     </label>
   );

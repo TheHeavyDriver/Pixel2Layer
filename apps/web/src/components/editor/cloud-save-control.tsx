@@ -129,14 +129,14 @@ export function CloudSaveControl({
   }
 
   const btn =
-    'flex h-7 items-center justify-center gap-1 rounded-[8px] px-2 text-[12px] font-medium text-secondary transition-colors hover:bg-raised disabled:opacity-40';
+    'flex h-7 items-center justify-center gap-1 whitespace-nowrap rounded-[5px] px-2 text-[11px] font-medium text-secondary transition-colors hover:bg-raised hover:text-primary disabled:opacity-40';
 
   return (
     <div className="relative flex items-center gap-1">
       {shared ? (
-        <span
-          className={`rounded-[8px] px-2 py-1 text-[11px] font-medium ${
-            isViewOnly ? 'bg-raised text-muted' : 'bg-accent/10 text-accent'
+          <span
+          className={`rounded-[4px] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] ${
+            isViewOnly ? 'bg-raised text-muted' : 'bg-accent/15 text-accent-fg'
           }`}
           title={isViewOnly ? 'This design is shared as view-only' : 'This design is shared for editing'}
         >
@@ -180,12 +180,12 @@ export function CloudSaveControl({
       )}
       {open && activeProjectId && (
         <div
-          className="absolute right-0 top-8 z-20 min-w-[240px] rounded-[12px] border border-bordered bg-surface p-2 shadow-xl"
+          className="absolute right-0 top-8 z-20 min-w-[250px] rounded-lg border border-bordered-strong bg-surface p-2 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.9)]"
           data-testid="versions-menu"
         >
           <button
             type="button"
-            className="flex h-8 w-full items-center rounded-[8px] px-2 text-left text-[12px] font-medium text-accent transition-colors hover:bg-raised"
+            className="flex h-8 w-full items-center rounded-[5px] px-2 text-left text-[12px] font-medium text-accent-fg transition-colors hover:bg-raised"
             onClick={() => void handleSaveVersion()}
             disabled={busy === 'version'}
           >

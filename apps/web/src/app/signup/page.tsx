@@ -4,8 +4,8 @@ import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 
+import { AuthShell } from '@/components/layout/auth-shell';
 import { register } from '@/lib/api';
-import { INPUT_CLASS_NAME } from '@/lib/utils';
 
 function SignupForm() {
   const router = useRouter();
@@ -31,62 +31,77 @@ function SignupForm() {
   }
 
   return (
-    <div className="w-full max-w-[380px] rounded-[16px] border border-bordered bg-surface p-6">
-      <h1 className="text-[20px] font-semibold tracking-[-0.02em]">Create your account</h1>
-      <p className="mt-1 text-[13px] text-secondary">Save and reopen designs from anywhere.</p>
-      <form className="mt-5 flex flex-col gap-3" onSubmit={onSubmit} data-testid="signup-form">
-        <input
-          type="text"
-          placeholder="Name (optional)"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className={INPUT_CLASS_NAME}
-          autoComplete="name"
-        />
-        <input
-          type="email"
-          required
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className={INPUT_CLASS_NAME}
-          autoComplete="email"
-        />
-        <input
-          type="password"
-          required
-          minLength={8}
-          placeholder="Password (8+ characters)"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className={INPUT_CLASS_NAME}
-          autoComplete="new-password"
-        />
-        {error && <p className="text-[12px] text-danger" role="alert">{error}</p>}
-        <button
-          type="submit"
-          disabled={busy}
-          className="h-10 rounded-[10px] bg-accent text-[13px] font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
-        >
+    <AuthShell
+      title="Create an account."
+      subtitle="Save projects, keep version history, and open them from any browser."
+      footer={
+        <>
+          Already have an account?{' '}
+          <Link
+            href={`/login${redirect !== '/dashboard' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}
+            className="font-medium text-accent-fg transition-colors hover:text-[#a2e7cd]"
+          >
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <form className="flex flex-col gap-4" onSubmit={onSubmit} data-testid="signup-form">
+        <label className="flex flex-col gap-2">
+          <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted">
+            Name <span className="normal-case tracking-normal text-muted/70">(optional)</span>
+          </span>
+          <input
+            type="text"
+            placeholder="Ada Lovelace"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="field"
+            autoComplete="name"
+          />
+        </label>
+        <label className="flex flex-col gap-2">
+          <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted">Email</span>
+          <input
+            type="email"
+            required
+            placeholder="you@studio.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="field"
+            autoComplete="email"
+          />
+        </label>
+        <label className="flex flex-col gap-2">
+          <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted">Password</span>
+          <input
+            type="password"
+            required
+            minLength={8}
+            placeholder="8+ characters"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="field"
+            autoComplete="new-password"
+          />
+        </label>
+        {error && (
+          <p className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-[12px] text-danger" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={busy} className="btn btn-primary mt-1 w-full">
           {busy ? 'Creating account…' : 'Create account'}
         </button>
       </form>
-      <p className="mt-4 text-center text-[12px] text-secondary">
-        Already have an account?{' '}
-        <Link href={`/login${redirect !== '/dashboard' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`} className="text-accent hover:text-accent-hover">
-          Sign in
-        </Link>
-      </p>
-    </div>
+    </AuthShell>
   );
 }
 
 export default function SignupPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-base px-4">
-      <Suspense fallback={null}>
-        <SignupForm />
-      </Suspense>
-    </main>
+    <Suspense fallback={null}>
+      <SignupForm />
+    </Suspense>
   );
 }

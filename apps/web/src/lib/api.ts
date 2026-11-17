@@ -349,7 +349,7 @@ export async function subscribeToJob(
     source.addEventListener('done', () => finish());
 
     source.onerror = () => {
-      finish(new Error('Connection to the reconstruction stream was lost.'));
+      finish(new Error('Connection to the progress stream was lost.'));
     };
 
     signal?.addEventListener('abort', () => finish());

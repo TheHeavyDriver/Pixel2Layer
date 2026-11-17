@@ -11,5 +11,5 @@ export default async function SharePage({
 
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  return { title: `Shared design — Pixel2Layer`, robots: { index: false, follow: false } };
+  return { title: `Shared design | Pixel2Layer`, robots: { index: false, follow: false } };
 }

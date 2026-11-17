@@ -77,93 +77,105 @@ export function BatchProgressScreen({
   );
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-base px-4">
-      <div className="w-full max-w-[520px]">
-        <h1 className="text-center text-[24px] font-semibold tracking-[-0.02em]">
-          Reconstructing {total} {total === 1 ? 'design' : 'designs'}
-        </h1>
-        <p className="mt-1 text-center text-[13px] text-secondary">
-          Each image reconstructs independently.
-        </p>
+    <main className="relative isolate flex min-h-screen flex-col overflow-hidden bg-base">
+      <div className="relative flex flex-1 items-center justify-center px-4 py-16">
+        <div className="w-full max-w-[600px]">
+          <div className="text-center">
+            <h1 className="text-[clamp(2rem,4.5vw,2.75rem)] leading-[1.05] text-primary">
+              Processing {total} {total === 1 ? 'image' : 'images'}
+            </h1>
+            <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-secondary">
+              Each image is converted separately in the same batch.
+            </p>
+          </div>
 
-        <div className="mt-8 rounded-lg border border-bordered bg-surface p-5">
-          <ul className="flex flex-col gap-2" data-testid="batch-list">
-            {jobs.map((j) => {
-              const row = rows[j.id];
-              const status = row?.status ?? j.status;
-              const pct = row?.progress ?? j.progress;
-              return (
-                <li
-                  key={j.id}
-                  className="rounded-[10px] bg-raised px-3 py-2"
-                  data-testid="batch-row"
-                >
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`h-5 w-5 shrink-0 rounded-full border-2 ${
-                        status === 'done'
-                          ? 'border-success text-success'
-                          : status === 'failed'
-                            ? 'border-danger text-danger'
-                            : 'animate-pulse border-accent'
-                      }`}
-                    >
-                      {status === 'done' && <span className="flex h-full items-center justify-center text-[11px]">✓</span>}
-                      {status === 'failed' && <span className="flex h-full items-center justify-center text-[11px]">✕</span>}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between">
-                        <span className="truncate text-[12px] font-medium">
-                          {j.uploadId.slice(0, 8)}…
-                        </span>
-                        <span className="font-mono text-[11px] text-secondary">
-                          {Math.round(pct * 100)}%
-                        </span>
-                      </div>
-                      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-bordered">
-                        <div
-                          className="h-full rounded-full bg-accent transition-all duration-300"
-                          style={{ width: `${Math.round(pct * 100)}%` }}
-                        />
-                      </div>
-                    </div>
-                    {(status === 'done' || status === 'failed') && (
-                      <button
-                        type="button"
-                        onClick={() => openResult(j)}
-                        className="h-7 shrink-0 rounded-[8px] bg-accent px-3 text-[12px] font-medium text-white transition-colors hover:bg-accent-hover"
-                        data-testid={`open-${j.id}`}
-                      >
-                        Open
-                      </button>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="mt-4">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-raised">
-              <div
-                className="h-full rounded-full bg-accent transition-all duration-300"
-                style={{ width: `${overallPct}%` }}
-              />
+          <div className="mt-9 overflow-hidden rounded-xl border border-bordered bg-surface">
+            <div className="flex items-center justify-between border-b border-bordered px-5 py-4">
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                Batch
+              </span>
+              <div className="flex items-center gap-3 font-mono text-[10px] text-muted">
+                <span className="text-accent-fg">{done} done</span>
+                {failed > 0 && <span className="text-danger">{failed} failed</span>}
+                <span>{total} total</span>
+              </div>
             </div>
-            <div className="mt-1 text-right font-mono text-[12px] text-secondary">
-              {completed}/{total} done
+
+            <ul className="flex flex-col" data-testid="batch-list">
+              {jobs.map((j, index) => {
+                const row = rows[j.id];
+                const status = row?.status ?? j.status;
+                const pct = row?.progress ?? j.progress;
+                return (
+                  <li
+                    key={j.id}
+                    className={`px-5 py-3.5 ${index > 0 ? 'border-t border-bordered' : ''}`}
+                    data-testid="batch-row"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] ${
+                          status === 'done'
+                            ? 'border-accent/50 bg-accent/15 text-accent-fg'
+                            : status === 'failed'
+                              ? 'border-danger/50 bg-danger/15 text-danger'
+                              : 'animate-pulse border-accent bg-accent/10 text-accent-fg'
+                        }`}
+                      >
+                        {status === 'done' ? '✓' : status === 'failed' ? '✕' : ''}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate font-mono text-[11px] text-secondary">
+                            {j.uploadId.slice(0, 8)}…
+                          </span>
+                          <span className="font-mono text-[10px] text-muted">
+                            {Math.round(pct * 100)}%
+                          </span>
+                        </div>
+                        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-raised">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${
+                              status === 'failed' ? 'bg-danger' : 'bg-accent'
+                            }`}
+                            style={{ width: `${Math.round(pct * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                      {(status === 'done' || status === 'failed') && (
+                        <button
+                          type="button"
+                          onClick={() => openResult(j)}
+                          className="btn btn-outline btn-sm shrink-0"
+                          data-testid={`open-${j.id}`}
+                        >
+                          Open
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="border-t border-bordered px-5 py-4">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-raised">
+                <div
+                  className="h-full rounded-full bg-accent transition-all duration-300"
+                  style={{ width: `${overallPct}%` }}
+                />
+              </div>
+              <p className="mt-2 text-right font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                {completed}/{total} done
+              </p>
             </div>
           </div>
-        </div>
 
-        <div className="mt-4 flex justify-center">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="h-9 rounded-[10px] px-4 text-[13px] font-medium text-secondary transition-colors hover:bg-raised"
-          >
-            Cancel
-          </button>
+          <div className="mt-6 flex justify-center">
+            <button type="button" onClick={onCancel} className="btn btn-ghost btn-sm">
+              Cancel batch
+            </button>
+          </div>
         </div>
       </div>
     </main>

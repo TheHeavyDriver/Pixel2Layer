@@ -15,8 +15,8 @@ export function CanvasProperties({
   const [height, setHeight] = useState(String(scene.canvas.height));
   return (
     <>
-      <div className="flex h-[44px] items-center border-b border-bordered px-3">
-        <h2 className="text-[13px] font-semibold tracking-[-0.01em]">Canvas</h2>
+      <div className="flex h-[44px] shrink-0 items-center border-b border-bordered px-4">
+        <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-secondary">Canvas</h2>
       </div>
       <Section title="Size">
         <Field label="Width">
@@ -55,7 +55,7 @@ export function CanvasProperties({
           />
         </Field>
       </Section>
-      <Section title="Reconstruction">
+      <Section title="Detection">
         <p className="font-mono text-[12px]">
           <span
             className={
@@ -98,7 +98,7 @@ export function CanvasProperties({
         ))}
         <div className="mt-2 border-t border-bordered pt-2">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-muted">
-            Element confidence
+            Layers
           </p>
           {scene.layers.length === 0 ? (
             <p className="font-mono text-[11px] text-muted">No layers</p>

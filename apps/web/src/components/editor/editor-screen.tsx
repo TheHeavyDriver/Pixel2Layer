@@ -200,9 +200,9 @@ export function EditorScreen({ jobId, projectId, shareToken, templateId }: Edito
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-base">
-        <div className="flex items-center gap-3 text-[13px] text-secondary">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-base">
+        <div className="relative flex items-center gap-3 text-[12px] uppercase tracking-[0.14em] text-secondary">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-accent-fg border-t-transparent" />
           Loading design…
         </div>
       </main>
@@ -211,13 +211,17 @@ export function EditorScreen({ jobId, projectId, shareToken, templateId }: Edito
 
   if (loadError) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-base px-4">
-        <h1 className="text-[20px] font-semibold">Could not open this design</h1>
-        <p className="max-w-md text-center text-[13px] text-secondary">{loadError}</p>
+      <main className="relative flex min-h-screen flex-col items-center justify-center gap-5 overflow-hidden bg-base px-4">
+        <h1 className="relative text-center text-[clamp(1.9rem,4vw,2.5rem)] text-primary">
+          Could not open this design
+        </h1>
+        <p className="relative max-w-md text-center text-[13px] leading-relaxed text-secondary">
+          {loadError}
+        </p>
         <button
           type="button"
           onClick={() => router.push('/')}
-          className="h-9 rounded-[10px] bg-accent px-4 text-[13px] font-medium text-white transition-colors hover:bg-accent-hover"
+          className="btn btn-primary relative"
         >
           Back to home
         </button>
@@ -269,8 +273,7 @@ export function EditorScreen({ jobId, projectId, shareToken, templateId }: Edito
         />
 
         <main
-          className="flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-canvas-drop"
-          style={{ background: '#111214' }}
+          className="canvas-backdrop flex min-w-0 flex-1 items-center justify-center overflow-hidden"
         >
           <CanvasEditor
             ref={editorRef}

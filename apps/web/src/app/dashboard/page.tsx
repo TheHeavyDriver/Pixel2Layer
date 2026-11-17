@@ -92,94 +92,155 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-base">
-        <div className="flex items-center gap-3 text-[13px] text-secondary">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent" />
-          Loading…
-        </div>
-      </main>
+      <div className="min-h-screen bg-base">
+        <NavBar user={null} />
+        <main className="flex min-h-[60vh] items-center justify-center">
+          <div className="flex items-center gap-3 text-[13px] text-secondary">
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+            Loading…
+          </div>
+        </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-base px-6 py-6">
-      <NavBar user={user} onUserChange={(newUser) => {
-        if (!newUser) router.push('/');
-      }} />
+    <div className="min-h-screen bg-base">
+      <NavBar
+        user={user}
+        onUserChange={(newUser) => {
+          if (!newUser) router.push('/');
+        }}
+      />
 
-      <div className="mx-auto mt-10 max-w-4xl">
-        <h1 className="text-[28px] font-semibold tracking-[-0.02em]">Your projects</h1>
-        <p className="mt-1 text-[14px] text-secondary">
-          Reopen a design and keep editing it from any browser.
-        </p>
-
-        {error && <p className="mt-4 text-[13px] text-danger" role="alert">{error}</p>}
-
-        {projects.length === 0 ? (
-          <div className="mt-10 rounded-[16px] border border-dashed border-bordered-strong bg-surface/50 p-10 text-center">
-            <p className="text-[15px] font-medium">No projects yet</p>
-            <p className="mt-1 text-[13px] text-secondary">
-              Upload an image, reconstruct it, then save it here to keep it forever.
-            </p>
+      <main className="relative">
+        <div className="relative mx-auto max-w-5xl px-5 pb-24 pt-14 sm:px-8">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h1 className="text-[clamp(2rem,4vw,2.75rem)] leading-[1.05] text-primary">
+                Your projects
+              </h1>
+              <p className="mt-3 max-w-md text-[13px] leading-relaxed text-secondary">
+                Open a saved project or start a new one. Every save keeps a version
+                history.
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => router.push('/')}
-              className="mt-6 h-10 rounded-[10px] bg-accent px-5 text-[13px] font-medium text-white transition-colors hover:bg-accent-hover"
+              className="btn btn-primary self-start sm:self-auto"
             >
-              Start a project from an image
+              New from image
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
             </button>
           </div>
-        ) : (
-          <ul className="mt-8 flex flex-col gap-2" data-testid="project-list">
-            {projects.map((p) => (
-              <li
-                key={p.id}
-                className="flex items-center gap-3 rounded-[12px] border border-bordered bg-surface px-4 py-3 transition-colors hover:border-bordered-strong"
-                data-testid="project-row"
+
+          {error && (
+            <p className="mt-6 rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-[13px] text-danger" role="alert">
+              {error}
+            </p>
+          )}
+
+          {projects.length === 0 ? (
+            <div className="mt-12 rounded-xl border border-dashed border-bordered-strong bg-surface/40 px-6 py-16 text-center">
+              <p className="font-display text-[22px] text-primary">No projects yet</p>
+              <p className="mx-auto mt-2 max-w-sm text-[13px] leading-relaxed text-secondary">
+                Upload an image, save the project, and it will show up here.
+              </p>
+              <button
+                type="button"
+                onClick={() => router.push('/')}
+                className="btn btn-primary mt-7"
               >
-                <button
-                  type="button"
-                  onClick={() => openProject(p.id)}
-                  className="flex-1 text-left"
-                >
-                  {renamingId === p.id ? (
-                    <input
-                      autoFocus
-                      value={renameValue}
-                      onChange={(e) => setRenameValue(e.target.value)}
-                      onBlur={() => void commitRename(p.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') void commitRename(p.id);
-                        if (e.key === 'Escape') setRenamingId(null);
-                      }}
-                      className="h-7 w-full max-w-xs rounded-[8px] border border-bordered px-2 text-[13px] outline-none focus:border-accent"
-                    />
-                  ) : (
-                    <span className="text-[14px] font-medium hover:text-accent">{p.name}</span>
-                  )}
-                  <span className="mt-0.5 block text-[12px] text-muted">
-                    Edited {formatDate(p.updatedAt)}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => startRename(p.id, p.name)}
-                  className="h-8 rounded-[8px] px-3 text-[12px] font-medium text-secondary transition-colors hover:bg-raised"
-                >
-                  Rename
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleDelete(p.id)}
-                  className="h-8 rounded-[8px] px-3 text-[12px] font-medium text-danger transition-colors hover:bg-raised"
-                >
-                  Delete
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </main>
+                Start a project from an image
+              </button>
+            </div>
+          ) : (
+            <div className="mt-10 overflow-hidden rounded-xl border border-bordered bg-surface">
+              <div className="flex items-center justify-between border-b border-bordered px-5 py-3">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                  All projects
+                </span>
+                <span className="font-mono text-[10px] text-muted">
+                  {String(projects.length).padStart(2, '0')}
+                </span>
+              </div>
+              <ul className="flex flex-col" data-testid="project-list">
+                {projects.map((p, index) => (
+                  <li
+                    key={p.id}
+                    className={`group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-raised/60 ${
+                      index > 0 ? 'border-t border-bordered' : ''
+                    }`}
+                    data-testid="project-row"
+                  >
+                    <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-md border border-bordered bg-base text-[12px] text-accent-fg sm:flex">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                        <path d="M4 4h10l6 6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+                        <path d="M14 4v6h6" />
+                      </svg>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => openProject(p.id)}
+                      className="min-w-0 flex-1 text-left"
+                    >
+                      {renamingId === p.id ? (
+                        <input
+                          autoFocus
+                          value={renameValue}
+                          onChange={(e) => setRenameValue(e.target.value)}
+                          onBlur={() => void commitRename(p.id)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') void commitRename(p.id);
+                            if (e.key === 'Escape') setRenamingId(null);
+                          }}
+                          className="h-8 w-full max-w-xs rounded-[6px] border border-bordered-strong bg-raised px-2 text-[13px] outline-none focus:border-accent"
+                        />
+                      ) : (
+                        <span className="block truncate font-display text-[16px] text-primary transition-colors group-hover:text-accent-fg">
+                          {p.name}
+                        </span>
+                      )}
+                      <span className="mt-1 block text-[11px] text-muted">
+                        Edited {formatDate(p.updatedAt)}
+                      </span>
+                    </button>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => startRename(p.id, p.name)}
+                        className="btn btn-ghost btn-sm"
+                      >
+                        Rename
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(p.id)}
+                        className="btn btn-sm text-danger hover:bg-danger/10"
+                      >
+                        Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openProject(p.id)}
+                        aria-label={`Open ${p.name}`}
+                        className="ml-1 hidden h-8 w-8 items-center justify-center rounded-md border border-bordered text-secondary transition-colors hover:border-bordered-strong hover:text-primary sm:flex"
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+                          <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg>
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
   );
 }

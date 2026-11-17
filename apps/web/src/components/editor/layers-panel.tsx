@@ -68,33 +68,27 @@ export function LayersPanel({
 
   return (
     <aside
-      className="flex h-full w-[240px] flex-col border-r border-bordered bg-surface"
+      className="flex h-full w-[248px] shrink-0 flex-col border-r border-bordered bg-surface"
       data-testid="layers-panel"
     >
-      <div className="flex h-[44px] items-center justify-between border-b border-bordered px-3">
-        <h2 className="text-[13px] font-semibold tracking-[-0.01em]">Layers</h2>
-        <button
-          type="button"
-          className="flex h-6 w-6 items-center justify-center rounded-md text-secondary transition-colors hover:bg-raised"
-          title="Add layer (coming soon)"
-        >
-          +
-        </button>
+      <div className="flex h-[44px] shrink-0 items-center justify-between border-b border-bordered px-4">
+        <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-secondary">Layers</h2>
+        <span className="font-mono text-[10px] text-muted">{layers.length}</span>
       </div>
 
-      <div className="border-b border-bordered p-2">
+      <div className="border-b border-bordered p-2.5">
         <input
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Filter layers…"
-          className="h-8 w-full rounded-md border border-bordered bg-raised px-2 text-[12px] text-primary placeholder:text-muted focus:border-bordered-strong focus:outline-none"
+          className="h-8 w-full rounded-[5px] border border-bordered bg-base/60 px-2.5 text-[11px] text-primary placeholder:text-muted focus:border-accent focus:outline-none"
           aria-label="Filter layers"
         />
       </div>
 
       <ul className="flex-1 overflow-y-auto py-1" role="listbox" aria-label="Layers">
         {visibleLayers.length === 0 && (
-          <li className="px-3 py-4 text-[12px] text-muted">
+          <li className="px-4 py-5 text-[11px] text-muted">
             No layers{filter ? ' match the filter' : ' yet'}.
           </li>
         )}
@@ -104,8 +98,10 @@ export function LayersPanel({
             <li
               key={el.id}
               data-testid={`layer-${el.id}`}
-              className={`group flex cursor-default items-center gap-1 px-2 py-[5px] ${
-                selected ? 'bg-accent/10' : 'hover:bg-raised'
+              className={`group flex cursor-default items-center gap-1 border-l-2 py-[5px] pr-2 pl-2 transition-colors ${
+                selected
+                  ? 'border-accent-fg bg-accent-soft'
+                  : 'border-transparent hover:bg-raised/70'
               }`}
               onClick={() => onSelect([el.id])}
               role="option"
@@ -240,8 +236,8 @@ export function LayersPanel({
         })}
       </ul>
 
-      <div className="border-t border-bordered p-1">
-        <div className="flex items-center gap-1 px-1 py-1">
+      <div className="border-t border-bordered p-1.5">
+        <div className="flex items-center gap-1 px-1 py-0.5">
           <button
             type="button"
             className="flex h-6 w-6 items-center justify-center rounded text-secondary transition-colors hover:bg-raised disabled:opacity-40"
@@ -249,7 +245,7 @@ export function LayersPanel({
             onClick={() => onReorder(selectedIds[0] ?? '', 1)}
             disabled={!selectedIds.length}
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
               <path d="M12 19V5M5 12l7-7 7 7" />
             </svg>
           </button>
@@ -260,7 +256,7 @@ export function LayersPanel({
             onClick={() => onReorder(selectedIds[0] ?? '', -1)}
             disabled={!selectedIds.length}
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
               <path d="M12 5v14M5 12l7 7 7-7" />
             </svg>
           </button>

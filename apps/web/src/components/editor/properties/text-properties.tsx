@@ -79,7 +79,7 @@ export function TextProperties({
             step={100}
             value={element.fontWeight}
             onChange={(e) => onUpdateElement(element.id, { fontWeight: Number(e.target.value) })}
-            className="h-7 w-full accent-[var(--accent)]"
+            className="h-7 w-full accent-[var(--accent-fg)]"
           />
         </Field>
         <Field label="Align">

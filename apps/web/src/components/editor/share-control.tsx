@@ -101,7 +101,7 @@ export function ShareControl({
   }
 
   const btn =
-    'flex h-7 items-center justify-center gap-1 rounded-[8px] px-2 text-[12px] font-medium text-secondary transition-colors hover:bg-raised disabled:opacity-40';
+    'flex h-7 items-center justify-center gap-1 rounded-[5px] px-2 text-[11px] font-medium text-secondary transition-colors hover:bg-raised hover:text-primary disabled:opacity-40';
 
   return (
     <div className="relative flex items-center">
@@ -116,19 +116,19 @@ export function ShareControl({
       </button>
       {open && (
         <div
-          className="absolute right-0 top-8 z-20 w-[300px] rounded-[12px] border border-bordered bg-surface p-3 shadow-xl"
+          className="absolute right-0 top-8 z-20 w-[310px] rounded-lg border border-bordered-strong bg-surface p-4 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.9)]"
           data-testid="share-menu"
         >
-          <p className="text-[13px] font-semibold">Share design</p>
-          <p className="mt-0.5 text-[12px] text-secondary">
+          <p className="font-display text-[16px] text-primary">Share design</p>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-secondary">
             Anyone with the link can {permission === 'edit' ? 'edit' : 'view'} this design.
           </p>
 
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-3 flex items-center gap-1 rounded-[6px] border border-bordered bg-base/50 p-1">
             <button
               type="button"
-              className={`h-8 flex-1 rounded-[8px] text-[12px] font-medium transition-colors ${
-                permission === 'view' ? 'bg-raised text-primary' : 'text-secondary hover:bg-raised'
+              className={`h-7 flex-1 rounded-[4px] text-[11px] font-medium transition-colors ${
+                permission === 'view' ? 'bg-accent-soft text-accent-fg' : 'text-secondary hover:text-primary'
               }`}
               onClick={() => setPermission('view')}
             >
@@ -136,8 +136,8 @@ export function ShareControl({
             </button>
             <button
               type="button"
-              className={`h-8 flex-1 rounded-[8px] text-[12px] font-medium transition-colors ${
-                permission === 'edit' ? 'bg-raised text-primary' : 'text-secondary hover:bg-raised'
+              className={`h-7 flex-1 rounded-[4px] text-[11px] font-medium transition-colors ${
+                permission === 'edit' ? 'bg-accent-soft text-accent-fg' : 'text-secondary hover:text-primary'
               }`}
               onClick={() => setPermission('edit')}
             >
@@ -147,7 +147,7 @@ export function ShareControl({
 
           <button
             type="button"
-            className="mt-3 h-9 w-full rounded-[10px] bg-accent text-[13px] font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-40"
+            className="btn btn-primary btn-sm mt-3 w-full"
             onClick={() => void handleCreate()}
             disabled={busy === 'create'}
             data-testid="create-share-btn"
@@ -160,14 +160,14 @@ export function ShareControl({
               {shares.map((s) => (
                 <li
                   key={s.token}
-                  className="flex items-center justify-between gap-2 rounded-[8px] bg-raised px-2 py-1.5"
+                  className="flex items-center justify-between gap-2 rounded-[5px] border border-bordered bg-base/40 px-2.5 py-1.5"
                 >
-                  <span className="truncate text-[12px] text-secondary">
+                  <span className="truncate font-mono text-[10px] text-secondary">
                     {s.permission === 'edit' ? 'Edit' : 'View'} · {s.token.slice(0, 8)}…
                   </span>
                   <button
                     type="button"
-                    className="text-[11px] font-medium text-danger hover:underline"
+                    className="text-[10px] font-medium text-danger hover:underline"
                     onClick={() => void handleRevoke(s.token)}
                     disabled={busy === s.token}
                   >
@@ -179,7 +179,7 @@ export function ShareControl({
           )}
 
           {status && (
-            <p className="mt-2 text-[12px] text-secondary" role="status">
+            <p className="mt-2 text-[11px] text-secondary" role="status">
               {status}
             </p>
           )}

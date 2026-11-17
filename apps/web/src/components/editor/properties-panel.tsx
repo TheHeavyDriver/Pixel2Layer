@@ -67,7 +67,7 @@ function transformOn(
           max={100}
           value={Math.round(el.opacity * 100)}
           onChange={(e) => onUpdateElement(el.id, { opacity: Number(e.target.value) / 100 })}
-          className="h-7 w-full accent-[var(--accent)]"
+          className="h-7 w-full accent-[var(--accent-fg)]"
         />
       </Field>
     </Section>
@@ -115,7 +115,7 @@ export function PropertiesPanel({
   if (selected.length === 0) {
     return (
       <aside
-        className="flex h-full w-[280px] flex-col overflow-y-auto border-l border-bordered bg-surface"
+        className="flex h-full w-[292px] shrink-0 flex-col overflow-y-auto border-l border-bordered bg-surface"
         data-testid="properties-panel"
       >
         <CanvasProperties
@@ -128,21 +128,21 @@ export function PropertiesPanel({
 
   return (
     <aside
-      className="flex h-full w-[280px] flex-col overflow-y-auto border-l border-bordered bg-surface"
+      className="flex h-full w-[292px] shrink-0 flex-col overflow-y-auto border-l border-bordered bg-surface"
       data-testid="properties-panel"
     >
-      <div className="flex h-[44px] items-center justify-between border-b border-bordered px-3">
-        <h2 className="text-[13px] font-semibold tracking-[-0.01em]">
+      <div className="flex h-[44px] shrink-0 items-center justify-between border-b border-bordered px-4">
+        <h2 className="truncate font-mono text-[10px] uppercase tracking-[0.16em] text-secondary">
           {multi ? `${selected.length} elements` : primary?.name ?? 'Properties'}
         </h2>
       </div>
       {!multi && primary && (
-        <div className="flex items-center gap-2 border-b border-bordered px-3 py-2">
-          <span className="rounded-md bg-raised px-2 py-0.5 font-mono text-[11px] text-secondary">
+        <div className="flex items-center gap-2 border-b border-bordered px-4 py-2.5">
+          <span className="rounded-[4px] border border-bordered bg-raised px-2 py-0.5 font-mono text-[10px] text-secondary">
             {primary.type}
           </span>
           <span
-            className={`font-mono text-[11px] ${
+            className={`font-mono text-[10px] ${
               primary.confidence >= 0.8
                 ? 'text-success'
                 : primary.confidence >= 0.5
@@ -154,14 +154,14 @@ export function PropertiesPanel({
             {Math.round(primary.confidence * 100)}% confidence
           </span>
           {primary.confidenceNote && (
-            <span className="ml-auto max-w-[120px] truncate text-[11px] text-muted" title={primary.confidenceNote}>
+            <span className="ml-auto max-w-[120px] truncate text-[10px] text-muted" title={primary.confidenceNote}>
               {primary.confidenceNote}
             </span>
           )}
         </div>
       )}
       {!multi && primary ? renderSingle(primary, onUpdateElement) : (
-        <p className="px-3 py-4 text-[12px] text-secondary">
+        <p className="px-4 py-5 text-[12px] leading-relaxed text-secondary">
           {selected.length} elements selected. Use the toolbar for align and
           distribute.
         </p>

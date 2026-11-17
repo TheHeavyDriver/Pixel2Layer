@@ -4,8 +4,8 @@ import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 
+import { AuthShell } from '@/components/layout/auth-shell';
 import { login } from '@/lib/api';
-import { INPUT_CLASS_NAME } from '@/lib/utils';
 
 function LoginForm() {
   const router = useRouter();
@@ -30,53 +30,63 @@ function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-[380px] rounded-[16px] border border-bordered bg-surface p-6">
-      <h1 className="text-[20px] font-semibold tracking-[-0.02em]">Welcome back</h1>
-      <p className="mt-1 text-[13px] text-secondary">Sign in to your projects.</p>
-      <form className="mt-5 flex flex-col gap-3" onSubmit={onSubmit} data-testid="login-form">
-        <input
-          type="email"
-          required
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className={INPUT_CLASS_NAME}
-          autoComplete="email"
-        />
-        <input
-          type="password"
-          required
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className={INPUT_CLASS_NAME}
-          autoComplete="current-password"
-        />
-        {error && <p className="text-[12px] text-danger" role="alert">{error}</p>}
-        <button
-          type="submit"
-          disabled={busy}
-          className="h-10 rounded-[10px] bg-accent text-[13px] font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
-        >
+    <AuthShell
+      title="Sign in."
+      subtitle="Open a saved project and keep editing it."
+      footer={
+        <>
+          No account?{' '}
+          <Link
+            href={`/signup${redirect !== '/dashboard' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}
+            className="font-medium text-accent-fg transition-colors hover:text-[#a2e7cd]"
+          >
+            Create one
+          </Link>
+        </>
+      }
+    >
+      <form className="flex flex-col gap-4" onSubmit={onSubmit} data-testid="login-form">
+        <label className="flex flex-col gap-2">
+          <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted">Email</span>
+          <input
+            type="email"
+            required
+            placeholder="you@studio.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="field"
+            autoComplete="email"
+          />
+        </label>
+        <label className="flex flex-col gap-2">
+          <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted">Password</span>
+          <input
+            type="password"
+            required
+            placeholder="Your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="field"
+            autoComplete="current-password"
+          />
+        </label>
+        {error && (
+          <p className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-[12px] text-danger" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={busy} className="btn btn-primary mt-1 w-full">
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
-      <p className="mt-4 text-center text-[12px] text-secondary">
-        No account?{' '}
-        <Link href={`/signup${redirect !== '/dashboard' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`} className="text-accent hover:text-accent-hover">
-          Create one
-        </Link>
-      </p>
-    </div>
+    </AuthShell>
   );
 }
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-base px-4">
-      <Suspense fallback={null}>
-        <LoginForm />
-      </Suspense>
-    </main>
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
   );
 }

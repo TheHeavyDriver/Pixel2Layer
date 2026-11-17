@@ -19,4 +19,4 @@ export function formatDate(iso: string): string {
  * Standard input field class names for form inputs (Tailwind v4 design tokens)
  */
 export const INPUT_CLASS_NAME =
-  "h-10 w-full rounded-[10px] border border-bordered bg-raised px-3 text-[13px] text-primary outline-none transition-colors placeholder:text-muted focus:border-accent";
+  "h-11 w-full rounded-[6px] border border-bordered bg-raised px-3.5 text-[13px] text-primary outline-none transition-colors placeholder:text-muted focus:border-accent focus:bg-[#121713]";

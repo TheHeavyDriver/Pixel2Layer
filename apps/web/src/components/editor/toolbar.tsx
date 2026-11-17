@@ -7,6 +7,7 @@ import type { SceneGraph } from '@pixel2layer/schema';
 
 import { exportScene, importProjectP2l, saveProjectP2l, suggestGroups } from '@/lib/api';
 import { extractErrorMessage } from '@/lib/error-utils';
+import { Logo } from '@/components/layout/logo';
 import type { CanvasEditorHandle } from '@/components/editor/canvas-editor';
 import type { useSceneHistory } from '@/lib/editor/use-scene-history';
 import { CloudSaveControl } from './cloud-save-control';
@@ -99,15 +100,22 @@ export function Toolbar({
   }
 
   const btn =
-    'flex h-7 items-center justify-center gap-1 rounded-[8px] px-2 text-[12px] font-medium text-secondary transition-colors hover:bg-raised disabled:opacity-40';
+    'flex h-7 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-[5px] px-2 text-[11px] font-medium text-secondary transition-colors hover:bg-raised hover:text-primary disabled:opacity-40';
 
   return (
-    <div className="flex h-[44px] items-center gap-1 border-b border-bordered bg-surface px-3">
-      <span className="flex h-[22px] w-[22px] items-center justify-center rounded-[4px] bg-accent" aria-hidden />
-      <span className="mr-2 hidden text-[13px] font-semibold tracking-[-0.01em] lg:inline">
-        Pixel2Layer
-      </span>
-      <div className="h-5 w-px bg-bordered" />
+    <div className="flex h-[48px] shrink-0 items-center gap-1 overflow-x-auto border-b border-bordered bg-surface px-3">
+      <button
+        type="button"
+        onClick={() => router.push('/')}
+        className="mr-2 flex items-center gap-2"
+        title="Pixel2Layer home"
+      >
+        <Logo showWordmark={false} className="scale-90" />
+        <span className="hidden font-display text-[13px] tracking-[-0.01em] text-primary lg:inline">
+          Pixel2Layer
+        </span>
+      </button>
+      <div className="h-4 w-px bg-bordered" />
       <button
         type="button"
         className={btn}
@@ -117,14 +125,14 @@ export function Toolbar({
       >
         Dashboard
       </button>
-      <div className="h-5 w-px bg-bordered" />
+      <div className="h-4 w-px bg-bordered" />
       <button type="button" className={btn} onClick={() => onUndo()} disabled={!canUndo} title="Undo (Ctrl+Z)" data-testid="undo-btn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 14 4 9l5-5" /><path d="M4 9h10a5 5 0 0 1 0 10h-3" /></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 14 4 9l5-5" /><path d="M4 9h10a5 5 0 0 1 0 10h-3" /></svg>
       </button>
       <button type="button" className={btn} onClick={() => onRedo()} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)" data-testid="redo-btn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m15 14 5-5-5-5" /><path d="M20 9H10a5 5 0 0 0 0 10h3" /></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m15 14 5-5-5-5" /><path d="M20 9H10a5 5 0 0 0 0 10h3" /></svg>
       </button>
-      <div className="h-5 w-px bg-bordered" />
+      <div className="h-4 w-px bg-bordered" />
       <button
         type="button"
         className={btn}
@@ -154,16 +162,16 @@ export function Toolbar({
               editorRef.current?.groupByIds(groupable);
               setExportError(null);
             } catch (e) {
-              setExportError(extractErrorMessage(e, 'Smart group failed.'));
+              setExportError(extractErrorMessage(e, 'Grouping failed.'));
             }
           });
         }}
         title="Group layers into the first suggested layout group"
         data-testid="smart-group-btn"
       >
-        Smart group
+        Auto group
       </button>
-      <div className="h-5 w-px bg-bordered" />
+      <div className="h-4 w-px bg-bordered" />
       <button
         type="button"
         className={btn}
@@ -188,7 +196,7 @@ export function Toolbar({
       >
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /></svg>
       </button>
-      <div className="h-5 w-px bg-bordered" />
+      <div className="h-4 w-px bg-bordered" />
       {(['left', 'center', 'right', 'top', 'middle', 'bottom'] as const).map((d) => (
         <button
           key={d}
@@ -196,17 +204,17 @@ export function Toolbar({
           className={btn}
           onClick={() => editorRef.current?.align(d)}
           title={`Align ${d}`}
-          style={{ textTransform: 'capitalize', fontSize: '11px' }}
+          aria-label={`Align ${d}`}
         >
-          {d}
+          <AlignIcon direction={d} />
         </button>
       ))}
-      <div className="h-5 w-px bg-bordered" />
+      <div className="h-4 w-px bg-bordered" />
       <div className="flex flex-1" />
       <button type="button" className={btn} onClick={() => editorRef.current?.zoom(-0.25)} title="Zoom out">−</button>
       <button type="button" className={btn} onClick={() => editorRef.current?.fitToScreen()} title="Fit to screen">Fit</button>
       <button type="button" className={btn} onClick={() => editorRef.current?.zoom(0.25)} title="Zoom in">+</button>
-      <div className="h-5 w-px bg-bordered" />
+      <div className="h-4 w-px bg-bordered" />
       <button
         type="button"
         className={btn}
@@ -227,7 +235,7 @@ export function Toolbar({
       <button type="button" className={btn} onClick={() => void handleSave()} disabled={exporting === 'p2l'} title="Save as .p2l">
         {exporting === 'p2l' ? 'Saving…' : 'Save .p2l'}
       </button>
-      <div className="h-5 w-px bg-bordered" />
+      <div className="h-4 w-px bg-bordered" />
       <CloudSaveControl
         activeProjectId={activeProjectId}
         projectName={projectName}
@@ -238,7 +246,7 @@ export function Toolbar({
       />
       {!shared && (
         <>
-          <div className="h-5 w-px bg-bordered" />
+          <div className="h-4 w-px bg-bordered" />
           <button
             type="button"
             className={btn}
@@ -256,12 +264,12 @@ export function Toolbar({
           />
         </>
       )}
-      <div className="h-5 w-px bg-bordered" />
+      <div className="h-4 w-px bg-bordered" />
       {(['png', 'jpg', 'svg', 'pdf'] as const).map((f) => (
         <button
           key={f}
           type="button"
-          className={`${btn} ${f === 'png' ? 'bg-accent text-white hover:bg-accent-hover' : ''}`}
+          className={`${btn} ${f === 'png' ? 'bg-accent text-white hover:bg-accent-hover hover:text-white' : ''}`}
           onClick={() => void handleExport(f)}
           disabled={exporting !== null}
           title={`Export ${f.toUpperCase()}`}
@@ -298,4 +306,58 @@ function pickFile(): Promise<File | null> {
     input.oncancel = () => resolve(null);
     input.click();
   });
+}
+
+function AlignIcon({
+  direction,
+}: {
+  direction: 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
+}) {
+  const bar = { rx: 1, fill: 'currentColor', stroke: 'none' } as const;
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
+      {direction === 'left' && (
+        <>
+          <path d="M4 3v18" stroke="currentColor" strokeWidth="1.6" />
+          <rect x="6" y="6" width="13" height="4" {...bar} />
+          <rect x="6" y="14" width="8" height="4" {...bar} />
+        </>
+      )}
+      {direction === 'center' && (
+        <>
+          <path d="M12 3v18" stroke="currentColor" strokeWidth="1.6" />
+          <rect x="4" y="6" width="16" height="4" {...bar} />
+          <rect x="7" y="14" width="10" height="4" {...bar} />
+        </>
+      )}
+      {direction === 'right' && (
+        <>
+          <path d="M20 3v18" stroke="currentColor" strokeWidth="1.6" />
+          <rect x="5" y="6" width="13" height="4" {...bar} />
+          <rect x="10" y="14" width="8" height="4" {...bar} />
+        </>
+      )}
+      {direction === 'top' && (
+        <>
+          <path d="M3 4h18" stroke="currentColor" strokeWidth="1.6" />
+          <rect x="6" y="6" width="4" height="13" {...bar} />
+          <rect x="14" y="6" width="4" height="8" {...bar} />
+        </>
+      )}
+      {direction === 'middle' && (
+        <>
+          <path d="M3 12h18" stroke="currentColor" strokeWidth="1.6" />
+          <rect x="6" y="4" width="4" height="16" {...bar} />
+          <rect x="14" y="7" width="4" height="10" {...bar} />
+        </>
+      )}
+      {direction === 'bottom' && (
+        <>
+          <path d="M3 20h18" stroke="currentColor" strokeWidth="1.6" />
+          <rect x="6" y="5" width="4" height="13" {...bar} />
+          <rect x="14" y="10" width="4" height="8" {...bar} />
+        </>
+      )}
+    </svg>
+  );
 }

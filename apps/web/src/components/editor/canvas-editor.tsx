@@ -12,9 +12,9 @@ import type { SceneGraph, SceneGraphElement } from '@pixel2layer/schema';
 import {
   ActiveSelection,
   Canvas,
+  FabricObject,
   Group,
   Point,
-  type Object as FabricObject,
 } from 'fabric';
 
 import {
@@ -74,14 +74,25 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     // create canvas once
     useEffect(() => {
       if (!canvasRef.current) return;
+      // Fabric's stock blue control handles clash with the celadon theme.
+      // Update the class defaults so every object instance inherits them.
+      Object.assign(FabricObject.ownDefaults, {
+        borderColor: '#238365',
+        cornerColor: '#76cfad',
+        cornerStrokeColor: '#0b1512',
+        borderScaleFactor: 1.5,
+        cornerSize: 9,
+        transparentCorners: false,
+        padding: 2,
+      });
       const canvas = new Canvas(canvasRef.current, {
         preserveObjectStacking: true,
         selection: true,
         width: scene.canvas.width,
         height: scene.canvas.height,
       });
-      canvas.selectionColor = 'rgba(108,142,255,0.14)';
-      canvas.selectionBorderColor = '#6C8EFF';
+      canvas.selectionColor = 'rgba(35,131,101,0.14)';
+      canvas.selectionBorderColor = '#238365';
       canvas.selectionLineWidth = 1;
       fabricRef.current = canvas;
       // Fresh canvas instance → force the next scene sync to actually run
@@ -514,12 +525,12 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     return (
       <div
         ref={containerRef}
-        className={`flex h-full w-full items-start justify-start overflow-auto bg-gray-200 ${className ?? ''}`}
+        className={`canvas-backdrop flex h-full w-full items-start justify-start overflow-auto ${className ?? ''}`}
       >
         <canvas
           ref={canvasRef}
           data-testid="editor-canvas"
-          className="block shrink-0"
+          className="block shrink-0 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.9)]"
         />
       </div>
     );
