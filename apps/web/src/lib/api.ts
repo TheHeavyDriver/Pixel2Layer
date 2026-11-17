@@ -27,8 +27,8 @@ export const STAGES = [
   'text',
   'shapes',
   'colors',
-  'segmenting',
   'vectorizing',
+  'segmenting',
   'building',
   'exporting',
 ] as const;

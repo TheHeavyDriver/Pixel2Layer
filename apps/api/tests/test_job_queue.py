@@ -11,6 +11,7 @@ from app.services.job_queue import (
     JobQueue,
     JobStatus,
     MemoryJobRepository,
+    overall_progress,
 )
 
 
@@ -96,6 +97,45 @@ async def test_progress_callbacks_surface_stages(queue: JobQueue) -> None:
         await asyncio.sleep(0.005)
 
     assert seen == JOB_STAGES
+    await queue.stop()
+
+
+def test_overall_progress_is_monotonic_across_stages() -> None:
+    points = [overall_progress(stage, 0.0) for stage in JOB_STAGES]
+    assert points == sorted(points)
+    assert points[0] == 0.0
+    assert overall_progress("building", 1.0) == pytest.approx(8 / 9)
+    assert overall_progress("exporting", 1.0) == 1.0
+    assert overall_progress("unknown", 1.0) == 0.0
+
+
+async def test_progress_uses_implicit_monotonic_overall(queue: JobQueue) -> None:
+    observed: list[float] = []
+
+    async def recording_worker(job: Job, progress) -> dict:
+        for stage in JOB_STAGES:
+            await progress(stage, 0.0)
+            observed.append(job.progress)
+            await progress(stage, 1.0)
+            observed.append(job.progress)
+        return {}
+
+    queue._worker = recording_worker
+    queue.start()
+    await queue.enqueue(Job(id="j6", upload_id="u6"))
+
+    for _ in range(200):
+        current = await queue.get("j6")
+        if current and current.status == JobStatus.DONE:
+            break
+        await asyncio.sleep(0.005)
+
+    done = await queue.get("j6")
+    assert done is not None
+    assert done.status is JobStatus.DONE
+    assert observed == sorted(observed)
+    assert observed[-1] == pytest.approx(1.0)
+    assert done.progress == 1.0
     await queue.stop()
 
 

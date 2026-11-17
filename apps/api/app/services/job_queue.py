@@ -19,18 +19,30 @@ class JobStatus(StrEnum):
     FAILED = "failed"
 
 
-# From architecture.md §4.3
+# From architecture.md §4.3. Ordered by actual pipeline execution so overall
+# progress never moves backwards when a stage starts.
 JOB_STAGES = [
     "uploading",
     "analyzing",
     "text",
     "shapes",
     "colors",
-    "segmenting",
     "vectorizing",
+    "segmenting",
     "building",
     "exporting",
 ]
+
+_STAGE_INDEX = {stage: index for index, stage in enumerate(JOB_STAGES)}
+
+
+def overall_progress(stage: str, stage_progress: float) -> float:
+    """Map a stage and its intra-stage fraction onto overall 0..1 progress."""
+    index = _STAGE_INDEX.get(stage)
+    if index is None:
+        return 0.0
+    fraction = min(max(stage_progress, 0.0), 1.0)
+    return min(1.0, (index + fraction) / len(JOB_STAGES))
 
 
 @dataclass
@@ -162,7 +174,9 @@ class JobQueue:
         async def progress(stage: str, stage_progress: float, overall: float | None = None) -> None:
             job.stage = stage
             job.stage_progress = stage_progress
-            job.progress = overall if overall is not None else job.progress
+            target = overall if overall is not None else overall_progress(stage, stage_progress)
+            # Keep progress monotonic even if a worker emits stages out of order.
+            job.progress = max(job.progress, target)
             await self._bump(job)
 
         job.result = await self._worker(job, progress)
