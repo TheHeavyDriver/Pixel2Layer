@@ -2,6 +2,10 @@
 
 Pixel-perfect SVG reconstruction of any artwork. Upload a PNG/JPG, and Pixel2Layer segments the image into editable vector layers, gradients, text, and image regions — right in the browser.
 
+## Screenshots
+<img width="1874" height="1003" alt="image" src="https://github.com/user-attachments/assets/6a4b2e33-0490-4798-a64e-85fa2f438b47" />
+<img width="1880" height="1007" alt="image" src="https://github.com/user-attachments/assets/f063b6ec-21fb-49d4-8be9-cb13ad05b231" />
+
 ## Features
 
 - **Upload & reconstruct** — drop in an image and get a layered scene graph back
